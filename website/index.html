@@ -3,39 +3,51 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GeoProof Camera — Smart GPS Geotagging & Verification</title>
+    <title>GeoProof Camera — Smart GPS Geotagging & Verified Evidence</title>
+    
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Leaflet.js (Open-Source Maps) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
     <!-- Custom CSS -->
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
+    <!-- Desktop Cursor Glow -->
+    <div class="cursor-glow" id="cursor-glow"></div>
+
     <!-- Header Navbar -->
     <header class="header">
         <div class="container navbar">
             <div class="logo">
-                <svg width="32" height="32" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="50" cy="50" r="45" fill="url(#logo-grad)" stroke="#00C853" stroke-width="4"/>
-                    <polygon points="40,30 70,50 40,70" fill="#FFFFFF"/>
-                    <defs>
-                        <linearGradient id="logo-grad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#1565C0"/>
-                            <stop offset="100%" stop-color="#0A1628"/>
-                        </linearGradient>
-                    </defs>
-                </svg>
-                <span>GeoProof Camera</span>
+                <div class="logo-icon-wrapper">
+                    <svg width="24" height="24" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="50" cy="50" r="45" fill="url(#logo-grad)" stroke="#00FF87" stroke-width="6"/>
+                        <circle cx="50" cy="50" r="15" fill="#00FF87"/>
+                        <path d="M50 15 V35 M50 65 V85 M15 50 H35 M65 50 H85" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+                        <defs>
+                            <linearGradient id="logo-grad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#00F2FE"/>
+                                <stop offset="100%" stop-color="#4FACFE"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <span>GeoProof <span class="logo-highlight">Camera</span></span>
             </div>
             <nav class="nav-links">
                 <a href="#features">Features</a>
                 <a href="#simulator">Interactive Demo</a>
                 <a href="#architecture">How It Works</a>
-                <a href="https://github.com" class="btn btn-nav" id="btn-github">GitHub</a>
             </nav>
         </div>
     </header>
@@ -50,26 +62,26 @@
             <div class="hero-content">
                 <div class="badge-pill">
                     <span class="dot green-dot"></span>
-                    <span>Android App Ready</span>
+                    <span>Pro Edition v2.1 Ready</span>
                 </div>
-                <h1>Smart GPS Camera For <span>Verified Geotagging</span></h1>
-                <p>Stamp high-resolution satellite map tiles, precise latitude/longitude, altitude, live weather conditions, and ticking date-time stamps directly onto your photos. Fast, local, and permanently branded.</p>
+                <h1>Secure GPS Camera For <span>Verified Geotagging</span></h1>
+                <p>Embed high-resolution live map tiles, precise latitude/longitude coordinates, altitude levels, active weather, and ticking timestamp overlays directly onto your photos. Lightweight, local, and permanently branded.</p>
                 
                 <div class="hero-actions">
                     <a href="#download" class="btn btn-primary">
                         <i data-lucide="download"></i>
-                        <span>Download APK</span>
+                        <span>Download Stable APK</span>
                     </a>
                     <a href="#simulator" class="btn btn-secondary">
-                        <i data-lucide="play"></i>
-                        <span>Try Simulator</span>
+                        <i data-lucide="map"></i>
+                        <span>Try Sandbox Simulator</span>
                     </a>
                 </div>
             </div>
 
             <!-- Phone Live View Mockup -->
             <div class="hero-mockup-wrapper">
-                <div class="phone-mockup">
+                <div class="phone-mockup tilt-card" id="hero-phone">
                     <div class="phone-screen">
                         <!-- Top status bar -->
                         <div class="screen-top-bar">
@@ -86,31 +98,31 @@
                         <!-- Live camera simulation image -->
                         <div class="camera-live-feed">
                             <div class="scrim top-scrim"></div>
-                            <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=800&q=80" alt="Camera Feed" class="feed-img">
+                            <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=600&q=80" alt="Camera Feed" class="feed-img" id="hero-feed-img">
                             <div class="scrim bottom-scrim"></div>
                             
                             <!-- Floating Watermark Card Overlay -->
                             <div class="watermark-card" id="mockup-watermark">
                                 <div class="map-tile-wrapper" id="mockup-map-container">
-                                    <div class="map-satellite-placeholder"></div>
-                                    <span class="attribution">Google</span>
+                                    <div id="hero-mini-map" class="mini-leaflet-map"></div>
+                                    <span class="attribution">OSM</span>
                                 </div>
                                 <div class="info-stack">
                                     <div class="info-header">
-                                        <h4 class="info-title" id="mockup-city">Bijainagar, Rajasthan, India 🇮🇳</h4>
+                                        <h4 class="info-title" id="mockup-city">Manhattan, NY, USA 🇺🇸</h4>
                                         <div class="logo-badge">
                                             <svg class="badge-logo-icon" width="10" height="10" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <circle cx="50" cy="50" r="45" fill="#1565C0"/>
+                                                <circle cx="50" cy="50" r="45" fill="#4FACFE"/>
                                                 <polygon points="40,30 70,50 40,70" fill="#FFFFFF"/>
                                             </svg>
-                                            <span>GeoProof</span>
+                                            <span id="mockup-logo-text">GeoProof</span>
                                         </div>
                                     </div>
-                                    <p class="info-sub" id="mockup-sub">Sanjay Nagar Rd, Moti Nagar, Bijainagar 305624</p>
-                                    <p class="info-coords font-mono" id="mockup-coords">Lat 25.9224°N   Long 74.6377°E</p>
-                                    <p class="info-alt font-mono" id="mockup-alt-acc">Alt: 312.4m   Acc: ±3m</p>
-                                    <p class="info-datetime" id="mockup-datetime">Wednesday 03/06/2026 12:10 PM GMT+05:30</p>
-                                    <p class="info-weather" id="mockup-weather"><span class="weather-icon">🌤️</span> 38°C Partly Cloudy</p>
+                                    <p class="info-sub" id="mockup-sub">797 8th Ave, Times Square, NY 10019</p>
+                                    <p class="info-coords font-mono" id="mockup-coords">Lat 40.7608°N   Long -73.9881°W</p>
+                                    <p class="info-alt font-mono" id="mockup-alt-acc">Alt: 15.2m   Acc: ±3m</p>
+                                    <p class="info-datetime" id="mockup-datetime">Wednesday 03 Jun 2026 12:10 PM GMT-04:00</p>
+                                    <p class="info-weather" id="mockup-weather"><span class="weather-icon">☀️</span> 24°C Clear Sky</p>
                                 </div>
                             </div>
                         </div>
@@ -118,13 +130,13 @@
                         <!-- Solid Black Controls Panel -->
                         <div class="camera-bottom-bar">
                             <div class="gallery-thumbnail">
-                                <div class="thumb-img"></div>
+                                <div class="thumb-img" style="background-image: url('https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=150&q=50'); background-size: cover;"></div>
                             </div>
                             <div class="shutter-button-outer">
                                 <div class="shutter-button-inner"></div>
                             </div>
                             <div class="flip-btn">
-                                <i data-lucide="rotate-cw"></i>
+                                <i data-lucide="refresh-cw"></i>
                             </div>
                         </div>
                     </div>
@@ -137,40 +149,40 @@
     <section id="features" class="features-section">
         <div class="container">
             <div class="section-title">
-                <h2>Packed with Professional Features</h2>
-                <p>Designed for field surveys, travel logs, construction reporting, and site visits.</p>
+                <h2>Engineered For Ground-Truth Verification</h2>
+                <p>Perfect for field engineers, construction audits, geological survey logs, and cargo operations.</p>
             </div>
             
             <div class="features-grid">
-                <div class="feature-card">
+                <div class="feature-card tilt-card">
                     <div class="feature-icon"><i data-lucide="map-pin"></i></div>
-                    <h3>Smart Geotagging</h3>
-                    <p>Captures precise location data instantly with automatic reverse geocoding to retrieve addresses.</p>
+                    <h3>Precision Location Fetch</h3>
+                    <p>Uses high-accuracy Fused GPS Providers to capture Latitude, Longitude, Altitude, and Accuracy metrics directly inside the hardware frame.</p>
                 </div>
-                <div class="feature-card">
-                    <div class="feature-icon"><i data-lucide="image"></i></div>
-                    <h3>Dynamic Card Overlay</h3>
-                    <p>Applies a premium, highly readable translucent card overlay in the bottom-right corner of your photo.</p>
+                <div class="feature-card tilt-card">
+                    <div class="feature-icon"><i data-lucide="map"></i></div>
+                    <h3>Live Satellite Map Overlay</h3>
+                    <p>Integrates dynamic localized maps right inside the card stamp overlay, visually confirming coordinates at the exact timestamp of capture.</p>
                 </div>
-                <div class="feature-card">
-                    <div class="feature-icon"><i data-lucide="globe"></i></div>
-                    <h3>Satellite Map Tile</h3>
-                    <p>Queries Google Maps API on the fly to embed a matching satellite tile containing your exact survey location.</p>
-                </div>
-                <div class="feature-card">
+                <div class="feature-card tilt-card">
                     <div class="feature-icon"><i data-lucide="shield-check"></i></div>
-                    <h3>Permanent Branding</h3>
-                    <p>Binds your company logo permanently into the overlay to ensure verified, brand-certified photographic proof.</p>
+                    <h3>Immutable Watermarking</h3>
+                    <p>Permanently stamps verification vectors onto photo bitmaps using native Canvas draw directives to prevent exif manipulation or tampering.</p>
                 </div>
-                <div class="feature-card">
+                <div class="feature-card tilt-card">
+                    <div class="feature-icon"><i data-lucide="building-2"></i></div>
+                    <h3>Company Branding</h3>
+                    <p>Add customizable corporate logos, project reference lines, and dynamic headers to stamp certified photographic evidence.</p>
+                </div>
+                <div class="feature-card tilt-card">
                     <div class="feature-icon"><i data-lucide="cloud-sun"></i></div>
-                    <h3>Live Weather Data</h3>
-                    <p>Stamps real-time meteorological conditions, temperatures, and icons onto survey reports.</p>
+                    <h3>Meteorological Stamps</h3>
+                    <p>Queries local telemetry to append weather summaries, temperature Celsius/Fahrenheit, and weather icons corresponding to coordinates.</p>
                 </div>
-                <div class="feature-card">
+                <div class="feature-card tilt-card">
                     <div class="feature-icon"><i data-lucide="clock"></i></div>
-                    <h3>Ticking Time Stamp</h3>
-                    <p>Provides highly accurate ticking timestamps with standard/custom dates and 12h/24h formats.</p>
+                    <h3>Accurate Time Locks</h3>
+                    <p>Appends chronological logs (12h/24h) and GMT offsets. Ideal for generating audit trails across multiple global zones.</p>
                 </div>
             </div>
         </div>
@@ -181,58 +193,135 @@
         <div class="container">
             <div class="section-title">
                 <h2>Interactive Watermark Simulator</h2>
-                <p>Customize the switches below and see how the live watermark overlay card updates instantly.</p>
+                <p>Choose a template scenario, adjust coordinates, brand headers, and see how the output stamp updates dynamically.</p>
+            </div>
+
+            <!-- Scenario Selection Pills -->
+            <div class="scenarios-container">
+                <span class="scenarios-label">Preset Scenarios:</span>
+                <div class="scenarios-group">
+                    <button class="scenario-btn active" data-scenario="construction">
+                        <i data-lucide="construction"></i>
+                        <span>Construction Site</span>
+                    </button>
+                    <button class="scenario-btn" data-scenario="hiking">
+                        <i data-lucide="trees"></i>
+                        <span>Wilderness Survey</span>
+                    </button>
+                    <button class="scenario-btn" data-scenario="logistics">
+                        <i data-lucide="ship-wheel"></i>
+                        <span>Logistics Cargo</span>
+                    </button>
+                    <button class="scenario-btn" data-scenario="ecology">
+                        <i data-lucide="leaf"></i>
+                        <span>Environmental</span>
+                    </button>
+                </div>
             </div>
 
             <div class="simulator-grid">
                 <!-- Controls Panel -->
-                <div class="sim-controls-card">
-                    <h3>Overlay Customizer</h3>
-                    <div class="control-group">
-                        <div class="control-row">
-                            <div class="control-info">
-                                <span class="control-label">Coordinates Info</span>
-                                <span class="control-desc">Latitude, longitude, altitude and accuracy</span>
+                <div class="sim-controls-card glass-panel">
+                    <div class="controls-section">
+                        <h3>Watermark Layout</h3>
+                        
+                        <!-- Toggle Controls Group -->
+                        <div class="control-group">
+                            <div class="control-row">
+                                <div class="control-info">
+                                    <span class="control-label">Coordinates Overlay</span>
+                                    <span class="control-desc">Latitude, longitude, altitude, and accuracy</span>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="toggle-coords" checked>
+                                    <span class="slider"></span>
+                                </label>
                             </div>
-                            <label class="switch">
-                                <input type="checkbox" id="toggle-coords" checked>
-                                <span class="slider"></span>
-                            </label>
+                            <div class="control-row">
+                                <div class="control-info">
+                                    <span class="control-label">Reverse Geocoded Address</span>
+                                    <span class="control-desc">Street address, city, and country lines</span>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="toggle-address" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="control-row">
+                                <div class="control-info">
+                                    <span class="control-label">Interactive Map Overlay</span>
+                                    <span class="control-desc">Mini Map visual coordinates thumbnail</span>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="toggle-maptile" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="control-row">
+                                <div class="control-info">
+                                    <span class="control-label">Weather Metrics</span>
+                                    <span class="control-desc">Real-time local temperature and description</span>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="toggle-weather" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
                         </div>
-                        <div class="control-row">
-                            <div class="control-info">
-                                <span class="control-label">Detailed Address</span>
-                                <span class="control-desc">Full city, state, country and street lines</span>
-                            </div>
-                            <label class="switch">
-                                <input type="checkbox" id="toggle-address" checked>
-                                <span class="slider"></span>
-                            </label>
+                    </div>
+
+                    <!-- Watermark Placement Selector -->
+                    <div class="controls-section border-top">
+                        <h3>Card Placement</h3>
+                        <div class="position-selector">
+                            <button class="pos-btn" data-pos="top-left">Top-Left</button>
+                            <button class="pos-btn" data-pos="top-right">Top-Right</button>
+                            <button class="pos-btn" data-pos="bottom-left">Bottom-Left</button>
+                            <button class="pos-btn active" data-pos="bottom-right">Bottom-Right</button>
                         </div>
-                        <div class="control-row">
-                            <div class="control-info">
-                                <span class="control-label">Satellite Map Tile</span>
-                                <span class="control-desc">Google Satellite visual coordinates tile</span>
+                    </div>
+
+                    <!-- Form Custom Fields -->
+                    <div class="controls-section border-top">
+                        <h3>Customize Metadata</h3>
+                        <div class="input-grid">
+                            <div class="input-col">
+                                <label for="input-latitude">Latitude</label>
+                                <input type="number" step="0.000001" id="input-latitude" value="40.760822">
                             </div>
-                            <label class="switch">
-                                <input type="checkbox" id="toggle-maptile" checked>
-                                <span class="slider"></span>
-                            </label>
-                        </div>
-                        <div class="control-row">
-                            <div class="control-info">
-                                <span class="control-label">Weather Parameters</span>
-                                <span class="control-desc">Live temperature and sky conditions</span>
+                            <div class="input-col">
+                                <label for="input-longitude">Longitude</label>
+                                <input type="number" step="0.000001" id="input-longitude" value="-73.988081">
                             </div>
-                            <label class="switch">
-                                <input type="checkbox" id="toggle-weather" checked>
-                                <span class="slider"></span>
-                            </label>
+                            <div class="input-col">
+                                <label for="input-altitude">Altitude (m)</label>
+                                <input type="number" step="0.1" id="input-altitude" value="15.2">
+                            </div>
+                            <div class="input-col">
+                                <label for="input-accuracy">Accuracy (±m)</label>
+                                <input type="number" step="1" id="input-accuracy" value="3">
+                            </div>
+                            <div class="input-col col-span-2">
+                                <label for="input-city">City / State / Country</label>
+                                <input type="text" id="input-city" value="Manhattan, NY, USA 🇺🇸">
+                            </div>
+                            <div class="input-col col-span-2">
+                                <label for="input-address">Street Address Line</label>
+                                <input type="text" id="input-address" value="797 8th Ave, Times Square, NY 10019">
+                            </div>
+                            <div class="input-col">
+                                <label for="input-company">Company Header</label>
+                                <input type="text" id="input-company" value="GeoProof">
+                            </div>
+                            <div class="input-col">
+                                <label for="input-weather-desc">Weather Text</label>
+                                <input type="text" id="input-weather-desc" value="☀️ 24°C Clear Sky">
+                            </div>
                         </div>
                     </div>
 
                     <!-- Date & Time Format Selectors -->
-                    <div class="selector-group">
+                    <div class="controls-section border-top selector-group">
                         <div class="select-row">
                             <label for="select-date">Date Format</label>
                             <select id="select-date">
@@ -253,38 +342,44 @@
                 </div>
 
                 <!-- Live Preview Result Box -->
-                <div class="sim-preview-box">
+                <div class="sim-preview-box glass-panel">
                     <div class="preview-header">
-                        <span class="preview-badge">Live Output Stamp</span>
+                        <span class="preview-badge"><span class="pulse-indicator"></span>Live Render Canvas</span>
                         <div class="preview-window-btns"><span></span><span></span><span></span></div>
                     </div>
-                    <div class="preview-photo-canvas">
-                        <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=800&q=80" alt="Preview Photo" class="canvas-img">
+                    <div class="preview-photo-canvas" id="preview-canvas-container">
+                        <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80" alt="Preview Photo" class="canvas-img" id="sim-canvas-img">
                         
                         <!-- Real-time Rendering Overlay Card -->
-                        <div class="watermark-card" id="sim-watermark-card">
+                        <div class="watermark-card pos-bottom-right" id="sim-watermark-card">
                             <div class="map-tile-wrapper" id="sim-map-tile">
-                                <div class="map-satellite-placeholder"></div>
-                                <span class="attribution">Google</span>
+                                <div id="sim-leaflet-map" class="sim-leaflet-map"></div>
+                                <span class="attribution">OSM</span>
                             </div>
                             <div class="info-stack">
                                 <div class="info-header">
-                                    <h4 class="info-title" id="sim-city">Bijainagar, Rajasthan, India 🇮🇳</h4>
+                                    <h4 class="info-title" id="sim-city">Manhattan, NY, USA 🇺🇸</h4>
                                     <div class="logo-badge">
                                         <svg class="badge-logo-icon" width="10" height="10" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <circle cx="50" cy="50" r="45" fill="#1565C0"/>
+                                            <circle cx="50" cy="50" r="45" fill="#4FACFE"/>
                                             <polygon points="40,30 70,50 40,70" fill="#FFFFFF"/>
                                         </svg>
-                                        <span>GeoProof</span>
+                                        <span id="sim-logo-text">GeoProof</span>
                                     </div>
                                 </div>
-                                <p class="info-sub" id="sim-sub">Sanjay Nagar Rd, Moti Nagar, Bijainagar 305624</p>
-                                <p class="info-coords font-mono" id="sim-coords">Lat 25.9224°N   Long 74.6377°E</p>
-                                <p class="info-alt font-mono" id="sim-alt-acc">Alt: 312.4m   Acc: ±3m</p>
-                                <p class="info-datetime" id="sim-datetime">Wednesday 03/06/2026 12:10 PM GMT+05:30</p>
-                                <p class="info-weather" id="sim-weather"><span class="weather-icon">🌤️</span> 38°C Partly Cloudy</p>
+                                <p class="info-sub" id="sim-sub">797 8th Ave, Times Square, NY 10019</p>
+                                <p class="info-coords font-mono" id="sim-coords">Lat 40.760822°N   Long -73.988081°W</p>
+                                <p class="info-alt font-mono" id="sim-alt-acc">Alt: 15.2m   Acc: ±3m</p>
+                                <p class="info-datetime" id="sim-datetime">Wednesday 03 Jun 2026 12:10 PM GMT-04:00</p>
+                                <p class="info-weather" id="sim-weather"><span class="weather-icon">☀️</span> 24°C Clear Sky</p>
                             </div>
                         </div>
+                    </div>
+                    <div class="preview-footer">
+                        <button class="btn btn-secondary btn-full" id="btn-export-photo">
+                            <i data-lucide="share-2"></i>
+                            <span>Save Mock Photo Stamp</span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -295,30 +390,30 @@
     <section id="architecture" class="architecture-section">
         <div class="container">
             <div class="section-title">
-                <h2>Technical Architecture & Workflows</h2>
-                <p>Engineered locally using Kotlin, CameraX, and fused GPS providers for optimal speed and reliability.</p>
+                <h2>Technical Pipeline & Workflows</h2>
+                <p>Engineered locally using Kotlin, Android's native Canvas layout vectors, and Fused location telemetry.</p>
             </div>
 
             <div class="arch-timeline">
                 <div class="timeline-item">
                     <div class="timeline-number">1</div>
                     <div class="timeline-detail">
-                        <h4>CameraX Native Capture</h4>
-                        <p>High-resolution sensor data is grabbed using Android's native CameraX pipeline. Downsampling algorithms optimize size to avoid Out-Of-Memory errors during stamp drawing.</p>
+                        <h4>Kotlin CameraX Preview Buffer</h4>
+                        <p>Grabs immediate hardware-level frames using Jetpack CameraX. The bitmap runs on an isolated background handler thread to avoid frame drops or screen lag during live recording.</p>
                     </div>
                 </div>
                 <div class="timeline-item">
                     <div class="timeline-number">2</div>
                     <div class="timeline-detail">
-                        <h4>Fused GPS & Weather Querying</h4>
-                        <p>Simultaneously captures fine location coordinates via Google Play Location Services, fetches street names via Geocoder, and resolves current weather metrics through async background tasks.</p>
+                        <h4>Asynchronous Metadata Union</h4>
+                        <p>Fuses high-precision coordinates with street line caching and localized weather conditions asynchronously, preparing the data array while the shutter key is pressed.</p>
                     </div>
                 </div>
                 <div class="timeline-item">
                     <div class="timeline-number">3</div>
                     <div class="timeline-detail">
-                        <h4>Dynamic Canvas Overlay rendering</h4>
-                        <p>Stamps the translucent cards directly onto the Bitmap using Canvas drawing methods. Stamped details scale relative to image width to guarantee consistent display ratios on high-res photos.</p>
+                        <h4>Immutable Bitmap Stamp Binding</h4>
+                        <p>Creates a translucent layout block and draws the details directly onto the high-resolution photo buffer via Canvas API, producing a hardcoded JPG for unalterable metadata reporting.</p>
                     </div>
                 </div>
             </div>
@@ -327,19 +422,19 @@
 
     <!-- Download Block -->
     <section id="download" class="download-section">
-        <div class="container download-box">
+        <div class="container download-box glass-panel">
             <div class="download-content">
                 <h2>Ready to Start Surveying?</h2>
-                <p>Deploy the app onto your Android device. Free from ads, analytics, or background trackers.</p>
+                <p>Install the APK package onto your Android device. 100% open-source, local processing, zero analytics, or remote tracking protocols.</p>
                 <div class="download-btns">
-                    <a href="#" class="btn btn-download-primary">
+                    <a href="#" class="btn btn-primary" id="btn-download-apk">
                         <i data-lucide="download"></i>
                         <span>Download Stable APK v2.1</span>
                     </a>
                 </div>
             </div>
             <div class="download-decor">
-                <i data-lucide="shield" class="decor-icon"></i>
+                <i data-lucide="shield-check" class="decor-icon"></i>
             </div>
         </div>
     </section>
@@ -347,14 +442,16 @@
     <!-- Footer -->
     <footer class="footer">
         <div class="container footer-grid">
-            <p>&copy; 2026 GeoProof Camera. Built with premium Vanilla CSS & JS.</p>
+            <p>&copy; 2026 GeoProof Camera. Built with premium custom front-end styling.</p>
             <div class="footer-links">
                 <a href="#">Privacy Policy</a>
-                <a href="#">Documentation</a>
-                <a href="https://github.com">GitHub Repository</a>
+                <a href="#">Technical Guide</a>
             </div>
         </div>
     </footer>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toast-container"></div>
 
     <!-- Core Scripts -->
     <script src="app.js"></script>
